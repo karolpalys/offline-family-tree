@@ -1,0 +1,7 @@
+# Backups created by studio.py
+_kopie/
+*.bak
+*.tmp
+__pycache__/
+.DS_Store
+Thumbs.db
