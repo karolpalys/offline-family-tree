@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="pl" data-theme="light">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Drzewo rodzinne</title>
+<title>Family Tree</title>
+<style>html.boot body{visibility:hidden;animation:bootshow 0s 2.5s forwards}@keyframes bootshow{to{visibility:visible}}</style>
+<script>document.documentElement.classList.add("boot");/* no flash of the other language while the page starts */</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700;800&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -29,7 +31,7 @@ button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--P);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
-<script>window.__DATA__={"CIEK":[],"P":{},"MAR":[],"EV":{},"LINE":[],"FAM":[],"R":{},"DIFF":[],"NEW":[],"STATS":{"ged_raw":0,"ged_dup":0,"persons":0,"book":0,"new":0,"recs":0,"pages":0,"wy":0},"META":{"title":"Drzewo rodzinne","titleEn":"Family Tree","isTemplate":true}};</script>
+<script>window.__DATA__={"CIEK":[],"P":{},"MAR":[],"EV":{},"LINE":[],"FAM":[],"R":{},"DIFF":[],"NEW":[],"STATS":{"ged_raw":0,"ged_dup":0,"persons":0,"book":0,"new":0,"recs":0,"pages":0,"wy":0},"META":{"title":"Drzewo rodzinne","titleEn":"Family Tree","lang":"en","isTemplate":true}};</script>
 <script>window.__EN_DATA__={"P":{},"CIEK":{},"MAR":{},"R_book":{},"R_fkey":{},"R":{},"EV_t":{},"EV_x":{},"PH_str":{},"DIFF":{},"META_title":"Family Tree"};</script>
 </head>
 <body data-tab="tree">
@@ -259,6 +261,58 @@ body[data-tab=fan] #linSeg button[data-lin=both]{display:none}
 .opts .chk-grp{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
 .opts .chk.sub-chk{min-height:36px;padding:0 13px 0 10px;font-size:14px;margin-left:10px;border-color:color-mix(in srgb,var(--P) 40%,var(--rule));background:color-mix(in srgb,var(--P) 7%,var(--card))}
 @media (max-width:600px){.opts .seg.sm button{padding-inline:10px;font-size:14px}.opts .chk{font-size:14px;padding:0 11px 0 9px}}
+#tree3d{position:absolute;inset:0;z-index:1;overflow:hidden;touch-action:none}
+#tree3d[hidden]{display:none!important}
+#tree3d .t3-canvas,#tree3d canvas{display:block;width:100%;height:100%;cursor:grab}
+body[data-tab=tree] #stage[data-v3d="1"] #tsvg,
+body[data-tab=tree] #stage[data-v3d="1"] #mini,
+body[data-tab=tree] #stage[data-v3d="1"] #legend,
+body[data-tab=tree] #stage[data-v3d="1"] .opts label:has(#all){display:none!important}
+.t3-hud{position:absolute;left:12px;bottom:12px;z-index:4;display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:calc(100% - 88px);pointer-events:none}
+.t3-row{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px;align-items:center;pointer-events:auto}
+.t3-grp{display:inline-flex;border:1px solid var(--rule);border-radius:999px;padding:2px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(6px);box-shadow:0 3px 12px rgba(0,0,0,.1)}
+.t3-grp button{border:0;background:none;padding:4px 10px;min-height:30px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:700;color:var(--mute);white-space:nowrap;transition:background .15s,color .15s}
+.t3-grp button:hover{color:var(--ink)}
+.t3-grp button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.t3-meta{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:4px 11px;border-radius:10px;background:color-mix(in srgb,var(--stage) 88%,transparent);backdrop-filter:blur(4px);font-size:12px;color:var(--mute);border:1px solid color-mix(in srgb,var(--rule) 70%,transparent);width:fit-content;max-width:100%}
+.t3-stat{font-weight:700;color:var(--ink)}
+.t3-tip{position:absolute;z-index:4;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:7px 11px;box-shadow:0 10px 26px rgba(0,0,0,.18);max-width:250px;font-size:13.5px;line-height:1.32}
+.t3-tip b{font:700 15px/1.2 Alegreya,Georgia,serif;display:block}
+.t3-tip .t3-sub{font-size:12.5px;color:var(--mute);margin-top:2px}
+.t3-tip .t3-lane{font-size:11.5px;font-weight:700;color:var(--S);margin-top:3px;text-transform:uppercase;letter-spacing:.03em}
+.t3-nav{position:absolute;right:12px;top:12px;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
+.t3-nav>*{pointer-events:auto}
+.t3-rot{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border:1px solid var(--rule);border-radius:999px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(6px);box-shadow:0 3px 12px rgba(0,0,0,.1)}
+.t3-rot button{border:0;background:none;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:15px;font-weight:700;color:var(--ink);display:grid;place-items:center;transition:background .14s}
+.t3-rot button:hover{background:var(--soft)}
+.t3-rng{width:112px;accent-color:var(--ink);cursor:pointer;margin:0}
+.t3-deg{font-size:12px;font-weight:700;color:var(--mute);min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
+.t3-elev{position:absolute;right:12px;top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:column;gap:3px;padding:4px;border:1px solid var(--rule);border-radius:14px;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.1);max-height:calc(100% - 210px);overflow-y:auto}
+.t3-elev button{border:0;background:none;padding:4px 8px;border-radius:9px;cursor:pointer;font-size:11.5px;font-weight:700;color:var(--mute);white-space:nowrap;text-align:right;transition:background .14s,color .14s}
+.t3-elev button:hover{color:var(--ink);background:var(--soft)}
+.t3-elev button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:root[data-theme=dark] .t3-grp,:root[data-theme=dark] .t3-rot,:root[data-theme=dark] .t3-elev{box-shadow:0 3px 14px rgba(0,0,0,.4)}
+.t3-banner{position:absolute;left:50%;top:96px;transform:translateX(-50%);z-index:5;display:inline-flex;align-items:center;gap:10px;padding:6px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--S) 55%,var(--rule));background:color-mix(in srgb,var(--card) 96%,transparent);backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(0,0,0,.18);font-size:13px;color:var(--ink);max-width:min(620px,calc(100% - 140px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t3-banner[hidden]{display:none!important}
+.t3-banner button{border:1px solid var(--rule);background:var(--soft);color:var(--ink);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;cursor:pointer;flex:none}
+.t3-banner button:hover{background:var(--ink);color:var(--bg)}
+.t3-tl{display:flex;flex-wrap:wrap;align-items:center;gap:7px 10px;padding:6px 12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--S) 45%,var(--rule));background:color-mix(in srgb,var(--card) 95%,transparent);backdrop-filter:blur(8px);box-shadow:0 6px 22px rgba(0,0,0,.16);pointer-events:auto;max-width:100%}
+.t3-tl[hidden]{display:none!important}
+.t3-tl-play{border:0;background:var(--ink);color:var(--bg);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:13px;font-weight:700;display:grid;place-items:center;flex:none}
+.t3-tl-rng{width:170px;accent-color:var(--S);cursor:pointer;margin:0}
+.t3-tl-jumps{display:inline-flex;gap:3px}
+.t3-tl-jumps button{border:1px solid var(--rule);background:var(--soft);color:var(--ink);border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:700;cursor:pointer}
+.t3-tl-jumps button:hover{background:var(--ink);color:var(--bg)}
+.t3-tl-info{font-size:12.5px;color:var(--mute);white-space:nowrap}
+.t3-tl-info b{color:var(--ink)}
+.t3-br button{display:inline-flex;align-items:center;gap:5px;padding:3px 9px!important;min-height:27px!important;font-size:12px!important}
+.t3-br i{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.t3-br button[aria-pressed=true] i{box-shadow:0 0 0 1.5px var(--bg)}
+:root[data-theme=dark] .t3-meta{background:rgba(20,17,15,.88);border-color:rgba(82,72,61,.8)}
+:root[data-theme=dark] .t3-banner,:root[data-theme=dark] .t3-tl{box-shadow:0 6px 24px rgba(0,0,0,.5)}
+@media (max-width:960px){.t3-banner{top:auto;bottom:126px;max-width:calc(100% - 24px)}}
+@media (max-width:720px){.t3-elev,.t3-br-row{display:none}.t3-rng{width:76px}.t3-tl-rng{width:110px}}
+@media (max-width:640px){.t3-meta .t3-help{display:none}.t3-grp button{padding:4px 8px;font-size:12px}}
 #stage{position:relative;background-color:var(--stage);background-image:radial-gradient(color-mix(in srgb,var(--edge) 34%,transparent) 1px,transparent 1.4px);background-size:22px 22px;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #stage.drag{cursor:grabbing}
 #stage>svg.view{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -317,7 +371,8 @@ body[data-tab=fan] #linSeg button[data-lin=both]{display:none}
     <div class="load" id="load">Wczytuję drzewo…</div>
     <svg class="view" id="tsvg" aria-hidden="true"><g id="tvp"><g id="bands"></g><g id="links"></g><g id="nodes"></g></g></svg>
     <svg class="view" id="fsvg" aria-hidden="true"><g id="fvp"></g></svg>
-    <div class="opts only-tree"><div class="seg sm" id="ori" role="group" aria-label="Układ drzewa"><button data-o="h" aria-pressed="false">Poziomo</button><button data-o="v" aria-pressed="true">Pionowo</button></div><div class="chk-grp"><label class="chk" title="Pokaż braci i siostry wszystkich przodków w tym drzewie"><input type="checkbox" id="sibs"> Rodzeństwo przodków</label><label class="chk sub-chk" id="sibfamsWrap" hidden title="Rozwiń całe rodziny (małżonków, dzieci i potomków) rodzeństwa przodków — tylko dla tego drzewa"><input type="checkbox" id="sibfams"> ↳ + ich rodziny</label></div><label class="chk" title="Pokaż całą bazę wraz z niepowiązanymi gałęziami"><input type="checkbox" id="all"> Wszystkie osoby</label></div>
+    <div id="tree3d" hidden aria-label="Widok 3D drzewa genealogicznego"></div>
+    <div class="opts only-tree"><div class="seg sm" id="ori" role="group" aria-label="Układ drzewa"><button data-o="h" aria-pressed="false">Poziomo</button><button data-o="v" aria-pressed="true">Pionowo</button><button data-o="3d" aria-pressed="false" title="Widok przestrzenny 3D — dąb rodowy: przodkowie w koronie, potomkowie w korzeniach">3D</button></div><div class="chk-grp"><label class="chk" title="Pokaż braci i siostry wszystkich przodków w tym drzewie"><input type="checkbox" id="sibs"> Rodzeństwo przodków</label><label class="chk sub-chk" id="sibfamsWrap" hidden title="Rozwiń całe rodziny (małżonków, dzieci i potomków) rodzeństwa przodków — tylko dla tego drzewa"><input type="checkbox" id="sibfams"> ↳ + ich rodziny</label></div><label class="chk" title="Pokaż całą bazę wraz z niepowiązanymi gałęziami"><input type="checkbox" id="all"> Wszystkie osoby</label></div>
     <div class="opts only-fan fan-hint" id="fanhint">Kliknij osobę w wachlarzu, aby przejść do niej na głównym drzewie</div>
     <div class="mini" id="mini" aria-hidden="true"><svg id="minis"><g id="minig"></g><rect class="mv" id="minir"></rect></svg></div>
     <div class="empty-wrap" id="emptyState" hidden><div class="empty-card"><h2 id="emptyH2">Twoje drzewo rodzinne jest gotowe</h2><p id="emptyP">Wszystkie dane pozostają wyłącznie na Twoim urządzeniu (100% offline). Wgraj gotowy plik GEDCOM z dowolnego portalu albo utwórz pierwszą osobę.</p><div class="empty-acts"><button type="button" class="pri" id="emptyImp">⬆ Importuj GEDCOM (.ged / .zip)</button><button type="button" id="emptyFirst">＋ Dodaj pierwszą osobę</button><button type="button" id="emptySample">✨ Wypróbuj przykładowe drzewo</button></div><div class="empty-feats"><div><b>11 widoków:</b> drzewo, wachlarz, mapa, oś czasu, rocznice, statystyki i relacje.</div><div><b>Pełny GEDCOM 5.5.1:</b> import/eksport ślubów, rozwodów (DIV) i linii biologicznych (PEDI).</div><div><b>Zero chmury:</b> samodzielny plik HTML lub lokalny edytor <code>studio.py</code>.</div></div></div></div>
@@ -2010,12 +2065,12 @@ const AV = () => S.tab === 'fan' ? FV : TV;
     if(best) pick(best.id, {key: best.key, from: 'keys'});
   });
 }
-$('#zin').onclick = () => AV().zoom(1.35);
-$('#zout').onclick = () => AV().zoom(1 / 1.35);
+$('#zin').onclick = () => (S.tab === 'tree' && S.ori === '3d' && window.Tree3D) ? window.Tree3D.zoom(1.35) : AV().zoom(1.35);
+$('#zout').onclick = () => (S.tab === 'tree' && S.ori === '3d' && window.Tree3D) ? window.Tree3D.zoom(1 / 1.35) : AV().zoom(1 / 1.35);
 $('#zfit').onclick = () => fitAll();
-$('#zroot').onclick = () => S.tab === 'fan' ? fitAll() : frameRoot(600);
+$('#zroot').onclick = () => S.tab === 'fan' ? fitAll() : ((S.tab === 'tree' && S.ori === '3d' && window.Tree3D) ? window.Tree3D.frameRoot() : frameRoot(600));
 const legH = () => { const l = $('#legend'); return l && l.offsetHeight ? l.offsetHeight + 8 : 0; };
-function fitAll(ms = 650){ if(S.tab === 'fan'){ if(F) FV.fitBox(F.box, ms, 18, legH()); } else if(T) TV.fitBox(T.box, ms, 24, legH()); }
+function fitAll(ms = 650){ if(S.tab === 'fan'){ if(F) FV.fitBox(F.box, ms, 18, legH()); } else if(S.tab === 'tree' && S.ori === '3d' && window.Tree3D){ window.Tree3D.fitAll(); } else if(T) TV.fitBox(T.box, ms, 24, legH()); }
 function frameRoot(ms){
   if(!T) return; const r = T.root, w = stage.clientWidth, h = stage.clientHeight, k = w < 700 ? .66 : .92, cx = r.x + r.w / 2, cy = r.y + r.h / 2;
   const fx = T.G.h ? (T.down ? (T.up ? .42 : .8) : .15) : .5, fy = T.G.h ? .5 : (T.down ? (T.up ? .56 : .2) : .8);
@@ -2088,6 +2143,7 @@ function addFirstPersonForm(){
     U.p.push(rec);
     P[id] = uMk({g, s, x, b, src: 'user'}, {gen: 0, rel: L('osoba główna', 'main person')});
     HOME = id; DEFAULT_HOME = id; S.root = S.sel = S.selKey = id;
+    D.META = Object.assign(D.META || {}, {home: id});        // zapisany plik otworzy się na tej osobie
     d.close();
     updateEmptyState();
     await persistChanges(id, L('Utworzono pierwszą osobę: ', 'Created first person: ') + nm(id));
@@ -2096,6 +2152,7 @@ function addFirstPersonForm(){
   d.showModal(); f.elements.g.focus();
 }
 async function loadSampleTree(){
+  enDataPL();
   const demoP = {
     p_jan:   {g:'Jan', s:'Kowalski', x:'M', b:'14 V 1988, Warszawa', d:'', dom:'', occ:'architekt', note:'Osoba główna w przykładowym drzewie demonstracyjnym.', f:'p_marek', m:'p_anna', sp:['p_kasia'], k:['p_zuzia'], src:'user', gen:0, line:null, rel:'osoba główna', br:null, dr:null, wy:false, pl:false, ged:null},
     p_kasia: {g:'Katarzyna', s:'Malinowska', x:'F', b:'3 IX 1989, Gdańsk', d:'', dom:'', occ:'graficzka', note:'Była żona Jana Kowalskiego (przykład oznaczenia rozwodu).', f:null, m:null, sp:['p_jan'], k:['p_zuzia'], src:'user', gen:0, line:null, rel:'była żona', br:null, dr:null, wy:false, pl:false, ged:null},
@@ -2119,6 +2176,7 @@ async function loadSampleTree(){
     {h:'p_stan', w:'p_helena', date:'10 V 1955, Kraków', rec:null, note:''}
   );
   D.CIEK.push({t:'Przykładowa historia rodzinna — od Krakowa po Chicago', rec:null, tags:['Emigracja','Wspomnienia'], x:'To fikcyjny wpis demonstracyjny. Kliknij link do [[p_antoni|Antoniego Kowalskiego]] albo [[p_marek|Marka Kowalskiego]], aby przejść prosto na drzewo. Możesz dodać własne historie przyciskiem „＋ Dodaj historię”.'});
+  enDataEN();
   HOME = 'p_jan'; DEFAULT_HOME = 'p_jan'; S.root = S.sel = S.selKey = 'p_jan';
   updateEmptyState();
   BRN = branches(); compare(); index(''); syncHomeBtn(); renderRocznice();
@@ -2127,7 +2185,8 @@ async function loadSampleTree(){
   toast((typeof LANG !== 'undefined' && LANG === 'en') ? 'Loaded sample demo tree (14 fictional people).' : 'Wczytano przykładowe drzewo demonstracyjne (14 fikcyjnych osób).');
 }
 function drawTree(wait = 120){
-  if(!P || !Object.keys(P).length || !S.root || !P[S.root]){ updateEmptyState(); return; }
+  if(!P || !Object.keys(P).length || !S.root || !P[S.root]){ if(window.Tree3D && window.Tree3D.isActive()){ delete stage.dataset.v3d; window.Tree3D.pause(); } updateEmptyState(); return; }
+  if(S.tab === 'tree' && S.ori === '3d' && window.Tree3D){ if(_t3dSig !== t3dSig()) dirtyT = true; render(); return; }
   updateEmptyState();
   T = layout(S.root);
   if(!T.byKey[S.selKey] || T.byKey[S.selKey].id !== S.sel) S.selKey = (T.byId[S.sel] || {}).key || null;
@@ -2143,6 +2202,7 @@ function drawTree(wait = 120){
   }
   for(const [k, el] of els) if(!keep.has(k)){ els.delete(k); el.classList.add('out'); setTimeout(() => el.remove(), 260); }
   miniDraw(); path();
+  if(LANG === 'en'){ translateSubtreeEN($('#bands')); translateSubtreeEN($('#nodes')); }
 }
 function drawFan(){ if(!P || !S.root || !P[S.root]) return;
   F = fanData(S.root); $('#fvp').innerHTML = fanSVG(F, 'fa'); markFan();
@@ -2163,7 +2223,28 @@ function who(){ if(!P || !S.root || !P[S.root]) return;
   $('#back').disabled = !S.hist.length; $('#home').disabled = S.root === HOME;
 }
 let dirtyT = true, dirtyF = true;
+/* ── widok 3D (js/tree3d.js) ── */
+var _t3dSig = '';                                              // dla jakiego drzewa zbudowano ostatnią scenę 3D
+function t3dSig(){ return Object.keys(P || {}).length + '|' + S.root + '|' + (D.MAR || []).length; }
+function tree3dApi(){
+  // nazwy gałęzi w filtrze 3D = nazwiska czterech linii z Twoich danych
+  const used = new Set(Object.values(BRN || {})), auto = {P: ['Linia dziadka (ojc.)', "Father's father"], D: ['Linia babci (ojc.)', "Father's mother"], S: ['Linia dziadka (mat.)', "Mother's father"], G: ['Linia babci (mat.)', "Mother's mother"], A: ['Gałęzie boczne', 'Side branches']}, branches = {};
+  for(const k of ['P', 'D', 'S', 'G', 'A']) if(used.has(k)) branches[k] = BR[k] === auto[k][0] ? auto[k] : [BR[k], BR[k]];
+  window.__TREE3D_CFG__ = Object.assign({}, window.__TREE3D_CFG__, { branches });
+  return { D, P, BRN, S, effParents, byb, isDivorced, nm, span, kin, kinEN, esc, pick, reroot };
+}
 function render(o = {}){
+  if(S.tab === 'tree' && S.ori === '3d' && window.Tree3D && S.root && P[S.root]){
+    stage.dataset.v3d = '1';
+    if(dirtyT || !window.Tree3D.isActive()){
+      window.Tree3D.mount(tree3dApi(), o.keepCam3d === true);
+      dirtyT = false; _t3dSig = t3dSig();
+    }
+    who();
+    return;
+  }
+  delete stage.dataset.v3d;
+  if(window.Tree3D && window.Tree3D.isActive()) window.Tree3D.pause();
   if(S.tab === 'fan'){ if(dirtyF){ drawFan(); dirtyF = false; if(o.frame !== false) FV.fitBox(F.box, FV.V.k === 1 && !FV.V.x ? 0 : 600, 18, legH()); } else markFan(); }
   else if(S.tab === 'tree'){ if(dirtyT){ drawTree(o.wait); dirtyT = false; if(o.frame !== false) frameRoot(o.jump ? 0 : 750); } }
   who();
@@ -2183,6 +2264,7 @@ function pick(id, o = {}){
   if(!P[id]) return;
   S.sel = id;
   if(S.tab === 'fan') markFan();
+  if(S.tab === 'tree' && S.ori === '3d' && window.Tree3D){ window.Tree3D.select(id, o.from !== '3d'); panel(id, o.from === '3d'); hash(id); return; }
   const n = T && (o.key ? T.byKey[o.key] : T.byId[id]);
   $$('#nodes .sel').forEach(e => e.classList.remove('sel'));
   if(n){ S.selKey = n.key; const el = els.get(n.key); if(el) el.classList.add('sel'); path();
@@ -2205,6 +2287,7 @@ function fanToTree(id){
 function show(id){
   if(!P[id]) return;
   if(S.tab !== 'tree' && S.tab !== 'fan') setTab('tree');
+  if(S.tab === 'tree' && S.ori === '3d' && window.Tree3D){ reroot(id); return; }
   const there = S.tab === 'fan' ? (F && (id === F.root || F.segs.some(s => s.id === id))) : (T && T.byId[id]);
   there ? pick(id) : reroot(id);
 }
@@ -2213,6 +2296,7 @@ function setTab(t){
   S.tab = t;
   document.body.dataset.tab = t;
   $$('[data-t]').forEach(b => { const on = b.dataset.t === t; b.setAttribute('aria-selected', String(on)); b.setAttribute('aria-pressed', String(on)); });
+  try{ if(t !== 'tree' && window.Tree3D && window.Tree3D.isActive()){ delete stage.dataset.v3d; window.Tree3D.pause(); } }catch(e){ console.error(e); }
   try{ if(t !== 'map' && typeof mapStopPlay === 'function') mapStopPlay(); }catch(e){ console.error(e); }
   try{ if(t !== 'naz' && typeof nzStopPlay === 'function') nzStopPlay(); }catch(e){ console.error(e); }
   try{
@@ -2225,7 +2309,7 @@ function setTab(t){
   }catch(e){ console.error('setTab failed for ' + t, e); }
   if(typeof LANG !== 'undefined' && LANG === 'en' && typeof translateSubtreeEN === 'function'){
     setTimeout(() => {
-      ['header', '.bar', '#stage', '#panel', '#legend', '#rocznice', '#analiza', '#mapa', '#ciek .ck-bar', '#galeria .ck-bar', '#osoby', '#pr', '#lb'].forEach(sel => translateSubtreeEN($(sel)));
+      ['header', '.bar', '#stage', '#panel', '#legend', '#nazwiska', '#ciek .idxh', '#galeria .idxh', '#rocznice', '#analiza', '#mapa', '#ciek .ck-bar', '#galeria .ck-bar', '#osoby', '#pr', '#lb'].forEach(sel => translateSubtreeEN($(sel)));
     }, 0);
   }
 }
@@ -2242,7 +2326,19 @@ function setTab(t){
 /* ── pasek narzędzi ── */
 $('#back').onclick = () => { const id = S.hist.pop(); if(id) reroot(id, {push: false}); };
 $('#home').onclick = () => reroot(HOME);
-$$('#ori button').forEach(b => b.onclick = () => { S.ori = b.dataset.o; $$('#ori button').forEach(x => x.setAttribute('aria-pressed', x === b)); dirtyT = true; render({wait: 420}); });
+let _t3dInitSibs = false;
+$$('#ori button').forEach(b => b.onclick = () => {
+  S.ori = b.dataset.o;
+  $$('#ori button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  if(S.ori === '3d' && !_t3dInitSibs && !S.sibs){
+    _t3dInitSibs = true;
+    S.sibs = true; S.sibFams = true;
+    $('#sibs').checked = true;
+    $('#sibfams').checked = true;
+    $('#sibfamsWrap').hidden = false;
+  }
+  dirtyT = true; render({wait: 420});
+});
 function setLineageMode(mode){
   if(!['legal','bio','both'].includes(mode)) return;
   S.lin = mode;
@@ -2258,18 +2354,18 @@ document.addEventListener('click', e => {
   const sl = e.target.closest('[data-setlin]');
   if(sl){ setLineageMode(sl.dataset.setlin); }
 });
-$('#all').onchange = e => { S.all = e.target.checked; dirtyT = true; render({wait: 420, frame: false}); const n = T.byKey[S.selKey] || T.root; TV.center(n.x + n.w / 2, n.y + n.h / 2, TV.V.k, 500); };
+$('#all').onchange = e => { S.all = e.target.checked; dirtyT = true; render({wait: 420, frame: false, keepCam3d: true}); if(S.ori !== '3d' && T){ const n = T.byKey[S.selKey] || T.root; TV.center(n.x + n.w / 2, n.y + n.h / 2, TV.V.k, 500); } };
 $('#sibs').onchange = e => {
   S.sibs = e.target.checked;
   if(!S.sibs){ S.sibFams = false; $('#sibfams').checked = false; }
   $('#sibfamsWrap').hidden = !S.sibs;
-  dirtyT = true; render({wait: 420, frame: false});
-  const n = T.byKey[S.selKey] || T.root; TV.center(n.x + n.w / 2, n.y + n.h / 2, TV.V.k, 500);
+  dirtyT = true; render({wait: 420, frame: false, keepCam3d: true});
+  if(S.ori !== '3d' && T){ const n = T.byKey[S.selKey] || T.root; TV.center(n.x + n.w / 2, n.y + n.h / 2, TV.V.k, 500); }
 };
 $('#sibfams').onchange = e => {
   S.sibFams = e.target.checked;
-  dirtyT = true; render({wait: 420, frame: false});
-  const n = T.byKey[S.selKey] || T.root; TV.center(n.x + n.w / 2, n.y + n.h / 2, TV.V.k, 500);
+  dirtyT = true; render({wait: 420, frame: false, keepCam3d: true});
+  if(S.ori !== '3d' && T){ const n = T.byKey[S.selKey] || T.root; TV.center(n.x + n.w / 2, n.y + n.h / 2, TV.V.k, 500); }
 };
 $('#anc').onchange = e => { S.anc = +e.target.value; S.exp.clear(); dirtyT = true; render({wait: 420}); };
 $('#fanc').onchange = e => { S.fanc = +e.target.value; dirtyF = true; render(); };
@@ -2764,7 +2860,8 @@ function compare(){
   if(typeof renderRocznice === 'function') renderRocznice();
   const ciekTab = $('[data-t="ciek"]');
   if(ciekTab) ciekTab.hidden = false;
-  if(M.title){ document.title = M.title; $('#htitle').textContent = M.title; }
+  const mt = (typeof LANG !== 'undefined' && LANG === 'en' && M.titleEn) || M.title;
+  if(mt){ document.title = mt; $('#htitle').textContent = mt; }
   if(M.dedication){ $('#dedic').innerHTML = richBlock(M.dedication); $('#dedic').hidden = false; }
   if(M.hideEdit){ $('#share').hidden = true; if($('#gedimp')) $('#gedimp').hidden = true; }
   if(M.homeLabel){ const hb = $('#home'); hb.lastChild.textContent = M.homeLabel; hb.title = 'Wróć do osoby: ' + M.homeLabel; }
@@ -2999,7 +3096,7 @@ let toastTimer = null;
 function toast(msg){
   const t = $('#toast'); if(!t) return;
   if(typeof LANG !== 'undefined' && LANG === 'en' && typeof msg === 'string'){
-    const TR = [[/^(.*) \/ (Editing uses .*)$/, '$2'], [/^Nie znaleziono zdjęcia\.$/, 'Photo not found.'], [/^Przeglądarka zablokowała zapis lokalny \(localStorage\)\.$/, 'The browser blocked local storage (localStorage).'], [/^Wczytano GEDCOM: (\d+) nowych osób.*$/, 'GEDCOM imported: $1 new people'], [/^Pobrano zaktualizowany index\.html.*$/, 'Downloaded the updated index.html – replace the old file with it.'], [/^Zapisano w przeglądarce$/, 'Saved in this browser'], [/^Zapisano na dysku \(kopia w _kopie\/\)$/, 'Saved to disk (backup in _kopie/)'], [/^Błąd zapisu na dysk: /, 'Error saving to disk: '], [/ · zapisano w index\.html$/, ' · saved to index.html'], [/ \(zapisano lokalnie – użyj „Zapisz plik”\)$/, ' (saved locally – use “Save file”)']];
+    const TR = [[/^Zapisano dane: /, 'Saved: '], [/^Zapisano rozwód: /, 'Divorce saved: '], [/^Zapisano dane związku: /, 'Relationship saved: '], [/^Dodano dziecko: /, 'Child added: '], [/^Dodano małżonka: /, 'Spouse added: '], [/^Dodano rodzica: /, 'Parent added: '], [/^Dodano siostrę: /, 'Sister added: '], [/^Dodano brata: /, 'Brother added: '], [/^Dodano: (?:dziadek|babcia) – [^–]* – /, 'Grandparent added: '], [/^Dodano zdjęcie: /, 'Photo added: '], [/^Zapisano zdjęcie: /, 'Photo saved: '], [/^Usunięto zdjęcie/, 'Photo removed'], [/^Usunięto osobę/, 'Person removed'], [/^Zapisano notatkę/, 'Note saved'], [/^Nie znaleziono zdjęcia\.$/, 'Photo not found.'], [/^Przeglądarka zablokowała zapis lokalny \(localStorage\)\.$/, 'The browser blocked local storage (localStorage).'], [/^Wczytano GEDCOM: (\d+) nowych osób.*$/, 'GEDCOM imported: $1 new people'], [/^Pobrano zaktualizowany index\.html.*$/, 'Downloaded the updated index.html – replace the old file with it.'], [/^Zapisano w przeglądarce$/, 'Saved in this browser'], [/^Zapisano na dysku \(kopia w _kopie\/\)$/, 'Saved to disk (backup in _kopie/)'], [/^Błąd zapisu na dysk: /, 'Error saving to disk: '], [/ · zapisano w index\.html$/, ' · saved to index.html'], [/ \(zapisano lokalnie – użyj „Zapisz plik”\)$/, ' (saved locally – use “Save file”)']];
     for(const [re, to] of TR) msg = msg.replace(re, to);
   }
   t.textContent = msg; t.classList.add('on');
@@ -3125,6 +3222,15 @@ function removePersonInMemory(id){
 }
 
 async function persistChanges(focusId, okMsg){
+  _edBusy++;
+  const saved = await persistStore(okMsg);
+  _edBusy--;
+  const ud = $('#udlg'), dlgOpen = !!(ud && ud.open);
+  if(!saved){ if(!dlgOpen) enDataEN(); return false; }
+  if(dlgOpen){ if(LANG === 'en' && DATA_LANG === 'pl') _edStale = true; } else enDataEN();
+  return persistShow(focusId);
+}
+async function persistStore(okMsg){
   if(STUDIO){
     try{
       const r = await fetch('/api/save', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: withPLData(() => JSON.stringify(D))});
@@ -3141,6 +3247,9 @@ async function persistChanges(focusId, okMsg){
     if(!uSaveLocal()){ toast('Przeglądarka zablokowała zapis lokalny (localStorage).'); return false; }
     toast(okMsg ? `${okMsg} (zapisano lokalnie – użyj „Zapisz plik”)` : 'Zapisano w przeglądarce');
   }
+  return true;
+}
+function persistShow(focusId){
   if(typeof D_PL !== 'undefined' && (typeof LANG === 'undefined' || LANG !== 'en')) D_PL = null;
   if(D.STATS){ D.STATS.persons = Object.keys(P).length; D.STATS.book = Object.values(P).filter(x => x && x.src === 'book').length; D.STATS.recs = Object.keys(D.R || {}).length; D.STATS.pages = new Set(Object.values(D.R || {}).map(r => r && r.page).filter(Boolean)).size; }
   if(typeof M !== 'undefined'){ M.geo = null; M.init = false; }
@@ -3176,7 +3285,7 @@ function downloadUpdatedHTML(){
   cleanD.STATS.pages = new Set(Object.values(cleanD.R || {}).map(r => r && r.page).filter(Boolean)).size;
   const docEl = document.documentElement.cloneNode(true);
   docEl.querySelectorAll('#impdlg,#udlg,#expdlg,.relmenu').forEach(x => x.remove());
-  ['#nodes','#edges','#fan','#panel','#ciek','#galgrid','#idx','#nzbox','#calBList','#calDList','#eraGrid','#kinOut'].forEach(sel => { const el = docEl.querySelector(sel); if(el) el.innerHTML = ''; });
+  ['#nodes','#edges','#fan','#panel','#ck','#cktags','#galgrid','#idx','#nzbox','#calBList','#calDList','#eraGrid','#kinOut'].forEach(sel => { const el = docEl.querySelector(sel); if(el) el.innerHTML = ''; });
   const tEl = docEl.querySelector('#toast'); if(tEl){ tEl.classList.remove('on'); tEl.textContent = ''; }
   const docHtml = '<!DOCTYPE html>\n' + docEl.outerHTML;
   const openTag = '<scr' + 'ipt>window.__DATA__=', closeTag = '<' + '/script>';
@@ -3232,15 +3341,57 @@ function addHTML(id){
   </div>`;
 }
 
-function uDlg(){
-  // Edycja działa tylko na polskich danych – w trybie EN najpierw przełączamy na PL.
-  if(typeof LANG !== 'undefined' && LANG === 'en' && typeof applyLang === 'function'){
-    applyLang('pl', true);
-    toast('Edycja działa na polskiej wersji danych – przełączono na PL. / Editing uses the Polish data – switched to PL.');
+/* ── Edycja w obu językach ──
+   Dane w pliku mają jeden zapis (daty typu „14 V 1988”). W trybie EN na czas formularza dane wracają do tego zapisu,
+   a napisy i daty w polach są po angielsku; przy zapisie daty angielskie zamieniamy z powrotem. */
+let _edBusy = 0, _edStale = false;
+function enDataPL(){ if(LANG === 'en' && DATA_LANG === 'en') swapDataLang('pl'); }
+function enDataEN(){ if(LANG === 'en' && DATA_LANG === 'pl') swapDataLang('en'); }
+const EN_MONTHS = {jan: 'I', feb: 'II', mar: 'III', apr: 'IV', may: 'V', jun: 'VI', jul: 'VII', aug: 'VIII', sep: 'IX', oct: 'X', nov: 'XI', dec: 'XII'};
+function plDate(t){
+  if(!t || typeof t !== 'string') return t;
+  const MN = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?';
+  const ro = m => EN_MONTHS[m.slice(0, 3).toLowerCase()], R = Object.values(EN_MONTHS);
+  return t.trim()
+    .replace(/\bbetween\s+(.+?)\s+and\s+/i, 'między $1 a ')
+    .replace(new RegExp('\\b' + MN + '\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})\\b', 'gi'), (_, m, d, y) => `${+d} ${ro(m)} ${y}`)
+    .replace(new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+' + MN + ',?\\s+(\\d{4})\\b', 'gi'), (_, d, m, y) => `${+d} ${ro(m)} ${y}`)
+    .replace(new RegExp('\\b' + MN + ',?\\s+(\\d{4})\\b', 'gi'), (_, m, y) => `${ro(m)} ${y}`)
+    .replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (x, y, m, d) => +m >= 1 && +m <= 12 ? `${+d} ${R[m - 1]} ${y}` : x)
+    .replace(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/g, (x, a, b, y) => +a <= 12 ? `${+b} ${R[a - 1]} ${y}` : (+b <= 12 ? `${+a} ${R[b - 1]} ${y}` : x))
+    .replace(/(^|[\s(])(?:about|around|circa|approx\.?|abt\.?|ca\.?|c\.)\s*(?=\d|[IVX]+\s)/gi, '$1ok. ')
+    .replace(/(^|[\s(])(?:before|bef\.?)\s+(?=\d|[IVX]+\s)/gi, '$1przed ')
+    .replace(/(^|[\s(])(?:after|aft\.?)\s+(?=\d|[IVX]+\s)/gi, '$1po ')
+    .replace(/(^|[\s(])mid-\s*(?=\d)/gi, '$1poł. ')
+    .replace(/(\d)\s+or\s+(?=\d)/gi, '$1 lub ');
+}
+const isDateField = el => el.tagName === 'INPUT' && el.type !== 'checkbox' && /^(b|d|date|divDate|mdate|mdivd)(_\d+)?$/.test(el.name || '');
+function enFormIn(d){
+  if(LANG !== 'en') return;
+  translateSubtreeEN(d);
+  for(const el of d.querySelectorAll('input,textarea')){
+    if(el.placeholder){ const t = translateTextNodeEN(el.placeholder); if(t !== el.placeholder) el.placeholder = t; }
+    if(el.dataset.en !== undefined) continue;
+    if(isDateField(el)){ el.dataset.pl = el.value; el.value = el.dataset.en = enDateQual(el.value); }
+    else if(SAMPLE_EN[el.value]){ el.dataset.pl = el.value; el.value = el.dataset.en = SAMPLE_EN[el.value]; }
   }
+}
+function enFormOut(d){
+  if(LANG !== 'en') return;
+  for(const el of d.querySelectorAll('input,textarea')) if(el.dataset.en !== undefined){ el.value = el.value === el.dataset.en ? el.dataset.pl : (isDateField(el) ? plDate(el.value) : el.value); delete el.dataset.en; delete el.dataset.pl; }
+}
+function uDlg(){
+  enDataPL();
   let d = $('#udlg'); if(d) return d;
   d = document.createElement('dialog'); d.id = 'udlg'; document.body.appendChild(d);
   d.addEventListener('click', e => { if(e.target === d || e.target.closest('[data-uclose]')) d.close(); });
+  const sm = d.showModal.bind(d); d.showModal = () => { enFormIn(d); if(!d.open) sm(); };
+  d.addEventListener('submit', () => { enFormOut(d); setTimeout(() => { if(d.open) enFormIn(d); }, 60); }, true);
+  d.addEventListener('close', () => setTimeout(() => {
+    if(_edBusy || d.open) return;
+    if(_edStale){ _edStale = false; if(LANG === 'en') applyLang('en', false); } else enDataEN();
+  }, 0));
+  _enObs.observe(d, {childList: true, subtree: true});
   return d;
 }
 
@@ -3584,7 +3735,7 @@ function computeSliceClient(mode, rootId, exclSet){
 function openExportDialog(){
   const L = (pl, en) => (typeof LANG !== 'undefined' && LANG === 'en') ? en : pl;
   let d = $('#expdlg');
-  if(!d){ d = document.createElement('dialog'); d.id = 'expdlg'; document.body.appendChild(d); d.addEventListener('click', e => { if(e.target === d || e.target.closest('[data-eclose]')) d.close(); }); }
+  if(!d){ d = document.createElement('dialog'); d.id = 'expdlg'; document.body.appendChild(d); _enObs.observe(d, {childList: true, subtree: true}); d.addEventListener('click', e => { if(e.target === d || e.target.closest('[data-eclose]')) d.close(); }); }
   const curId = S.sel && P[S.sel] ? S.sel : HOME;
   const hp_ = HOME && P[HOME] ? P[HOME] : null;
   const presets = [
@@ -3686,7 +3837,7 @@ function openExportDialog(){
     prev.innerHTML = `<div class="nums-sm"><span>${L('Osoby', 'People')}: ${keep.size}</span><span>${L('Akty', 'Records')}: ${recs.size}</span><span>${L('Ciekawostki', 'Stories')}: ${ciekN}</span><span>${L('Szacowany plik', 'Estimated file size')}: ~${estMB} MB</span></div>
       <div class="surn">${L('Główne nazwiska w wycinku', 'Main surnames included')}: ${esc(topS)}</div>`;
     if(!STUDIO && fmt !== 'html_text' && fmt !== 'gedcom'){
-      msg.textContent = L('Uwaga: przycinanie skanów i pakowanie ZIP wymaga uruchomienia przez Uruchom_Edytor.bat. Bez serwera możesz od razu pobrać plik GEDCOM (.ged) albo lekki plik HTML z samymi odczytami.', 'Note: cropping scans and building a ZIP require the editor (Uruchom_Edytor.bat). Without it you can download a GEDCOM file (.ged) or a light HTML file with transcriptions only.');
+      msg.textContent = L('Uwaga: przycinanie skanów i pakowanie ZIP wymaga uruchomienia przez studio.py (start_studio.bat). Bez serwera możesz od razu pobrać plik GEDCOM (.ged) albo lekki plik HTML z samymi odczytami.', 'Note: cropping scans and building a ZIP require the editor (Uruchom_Edytor.bat). Without it you can download a GEDCOM file (.ged) or a light HTML file with transcriptions only.');
     }
   };
 
@@ -3738,8 +3889,8 @@ function openExportDialog(){
         const r = await fetch('/api/export', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({
-            mode, format: fmt, root_id: rid, person_b: bid, home_id: hid,
+          body: (mode === 'kinship' ? (fn => fn()) : withPLData)(() => JSON.stringify({
+            lang: LANG, mode, format: fmt, root_id: rid, person_b: bid, home_id: hid,
             exclude_ids: exclIds,
             title: f.elements.title.value.trim(),
             dedication: f.elements.dedic.value.trim(),
@@ -3748,7 +3899,7 @@ function openExportDialog(){
             anon_living: f.elements.anon_living.checked,
             hide_diff: f.elements.hide_diff.checked,
             data_override: D
-          })
+          }))
         });
         if(!r.ok){ const j = await r.json().catch(() => ({})); throw new Error(j.error || 'Błąd serwera'); }
         const blob = await r.blob();
@@ -3767,7 +3918,7 @@ function openExportDialog(){
     }
 
     if(mode === 'kinship'){
-      $('#emsg').textContent = L('Karta pokrewieństwa z wycinkami aktów wymaga uruchomienia przez Uruchom_Edytor.bat.', 'A kinship card with record excerpts requires the editor (Uruchom_Edytor.bat).');
+      $('#emsg').textContent = L('Karta pokrewieństwa z wycinkami aktów wymaga uruchomienia przez studio.py (start_studio.bat).', 'A kinship card with record excerpts requires the local editor (studio.py).');
       return;
     }
     const __exp = (typeof withPLData === 'function' ? withPLData : (fn => fn()))(() => {
@@ -3874,7 +4025,7 @@ function photoDialog(id){
 
   d.innerHTML = `<form class="uf" id="phform">
     <h3>Zdjęcia – ${esc(nm(id))}</h3>
-    <p class="sub">${STUDIO ? 'Zdjęcia zapisują się w folderze img/p/ i od razu w pliku index.html.' : 'W trybie pliku lokalnego zdjęcie zostanie zmniejszone i osadzone w danych (zapisz potem plik index.html). Do pełnych oryginałów uruchom Uruchom_Edytor.bat.'}</p>
+    <p class="sub">${STUDIO ? 'Zdjęcia zapisują się w folderze img/p/ i od razu w pliku index.html.' : 'W trybie pliku lokalnego zdjęcie zostanie zmniejszone i osadzone w danych (zapisz potem plik index.html). Do pełnych oryginałów uruchom studio.py (start_studio.bat).'}</p>
     <label>Wybierz zdjęcie z dysku (JPG, PNG, WebP)<input type="file" name="file" accept="image/*"></label>
     <div id="phprev" hidden style="display:grid;justify-items:center;padding:8px;border:1px dashed var(--rule);border-radius:8px;background:var(--soft)"><img id="phprevImg" style="max-width:100%;max-height:220px;border-radius:6px" alt="Podgląd"></div>
     <div class="row2">
@@ -3963,11 +4114,12 @@ function uClick(e){
   const gt = e.target.closest('[data-galtag]'); if(gt){ galTag = gt.dataset.galtag; renderGaleria(); return true; }
   const ckt = e.target.closest('[data-cktag]'); if(ckt){ ckTag = ckt.dataset.cktag; renderCiek(); return true; }
   const cke = e.target.closest('[data-ckexp]'); if(cke){ const card = cke.closest('.ck-card'); const col = card.classList.toggle('collapsed'); cke.textContent = col ? 'Czytaj całość' : 'Zwiń'; return true; }
-  const uo = e.target.closest('[data-unote-open]'); if(uo){ if(typeof LANG !== 'undefined' && LANG === 'en'){ applyLang('pl', true); toast('Edycja działa na polskiej wersji danych – przełączono na PL. / Editing uses the Polish data – switched to PL.'); if(typeof panel === 'function') panel(uo.dataset.unoteOpen); } $('#unoteView').hidden = true; $('#unoteEd').hidden = false; $('#unoteTa').focus(); return true; }
+  const uo = e.target.closest('[data-unote-open]'); if(uo){ $('#unoteView').hidden = true; $('#unoteEd').hidden = false; $('#unoteTa').focus(); return true; }
   const uc = e.target.closest('[data-unote-cancel]'); if(uc){ $('#unoteEd').hidden = true; $('#unoteView').hidden = false; return true; }
   const us = e.target.closest('[data-unote-save]');
   if(us){
     const id = us.dataset.unoteSave, val = $('#unoteTa').value.trim();
+    enDataPL();
     applyPersonPatchInMemory(id, {unote: val});
     if(!STUDIO) U.edits[id] = Object.assign(U.edits[id] || {}, {unote: val});
     persistChanges(id, 'Zapisano notatkę');
@@ -3983,6 +4135,7 @@ function uClick(e){
   if(dl){
     if(!dl.dataset.sure){ dl.dataset.sure = '1'; dl.textContent = 'Na pewno usunąć?'; return true; }
     const id = dl.dataset.udel, p = P[id], back = (p && (p.f || p.m || (p.sp && p.sp[0]))) || HOME;
+    enDataPL();
     removePersonInMemory(id);
     if(!STUDIO){ U.p = U.p.filter(u => u.id !== id); delete U.edits[id]; if(!U.del.includes(id)) U.del.push(id); }
     persistChanges(back, 'Usunięto osobę');
@@ -4034,7 +4187,7 @@ function relMenu(id, x, y){
   m.innerHTML = `<div class="rm-h">Dodaj krewnego<br><span class="sub" style="font:400 13.5px/1.3 'Alegreya Sans',sans-serif">${esc(nm(id))} (${esc(span(id))})</span></div>`
     + relOptions(id).map(([grp, items]) => `<div class="rm-g">${esc(grp)}</div>` + items.map(it => `<button type="button" role="menuitem" data-relopt="${it.v}" data-relfor="${esc(id)}"${it.dis ? ' disabled' : ''}>${esc(it.t)}${it.note ? `<small>${esc(it.note)}</small>` : ''}</button>`).join('')).join('')
     + `<div class="rm-g">Inne</div><button type="button" role="menuitem" data-rmedit="${esc(id)}">Edytuj dane osoby</button><button type="button" role="menuitem" data-rmphoto="${esc(id)}">+ Zdjęcie</button>`;
-  document.body.appendChild(m);
+  document.body.appendChild(m); translateSubtreeEN(m);
   const r = m.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
   m.style.left = Math.max(8, Math.min(x + 6, vw - r.width - 8)) + 'px';
   m.style.top = Math.max(8, Math.min(y + 6, vh - r.height - 8)) + 'px';
@@ -4165,7 +4318,8 @@ function addSiblingForm(pid, sex){
 
 /* ═════════════ EDYCJA ZDJĘCIA W GALERII ═════════════ */
 function galEditForm(key){
-  const it = collectGallery().find(x => x.full === key); if(!it) return toast('Nie znaleziono zdjęcia.');
+  enDataPL();
+  const it = collectGallery().find(x => x.full === key); if(!it){ enDataEN(); return toast('Nie znaleziono zdjęcia.'); }
   const d = uDlg();
   let who = it.pids.filter(q => P[q]);
   const allTags = [...new Set(collectGallery().flatMap(x => x.tags || []))].sort((a, b) => a.localeCompare(b, 'pl'));
@@ -4287,7 +4441,7 @@ load().then(async d => {
   } else {
     updateEmptyState();
   }
-  try{ const _lg = localStorage.getItem('drzewo-lang-v1'); if((_lg === 'en' || (!_lg && D.META && D.META.lang === 'en')) && typeof applyLang === 'function') applyLang('en', false); }catch(e){}
+  try{ const _lg = localStorage.getItem('family-tree-lang-v1'); if((_lg === 'en' || (!_lg && D.META && D.META.lang === 'en')) && typeof applyLang === 'function') applyLang('en', false); else applyLang('pl', false); }catch(e){ document.documentElement.classList.remove('boot'); }
   addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)); if(P[h] && h !== S.sel) show(h); });
 }).catch(e => { const l = $('#load'); if(l) l.textContent = 'Nie udało się wczytać danych drzewa.'; console.error(e); });
 
@@ -5959,7 +6113,7 @@ function openGedImport(){
   const commit = async () => {
     makePlan();
     const wasEN = typeof LANG !== 'undefined' && LANG === 'en';
-    if(wasEN) applyLang('pl', false);
+    enDataPL();
     const now = new Date(), rec = {id: 'imp_' + uid(), kind: 'imp', tree: giTree(), en: wasEN, file: fname, date: `${now.getDate()} ${GI_ROM[now.getMonth() + 1]} ${now.getFullYear()}`, people: plan.people, fill: plan.fill, mar: plan.mar};
     const snapD = STUDIO ? JSON.stringify(D) : null;
     U.p.push(rec); giApply(rec);
@@ -5969,7 +6123,7 @@ function openGedImport(){
     if(S.tab === 'tree'){ drawTree(); who(); fitAll(300); }
     if(!ok){ KC.clear(); if(typeof KI !== 'undefined'){ KI.clear(); KCP.clear(); } BRN = branches(); compare(); index($('#iq').value || ''); syncSaveBtn(); dirtyT = dirtyF = true; render({frame: false}); }
     
-    if(wasEN) applyLang('en', false);
+    enDataEN();
     const nf = Object.keys(rec.fill).length;
     d.innerHTML = `<form class="uf"><h3>${L('Import gotowy', 'Import finished')}</h3>
       <div class="ef-prev"><div class="nums-sm"><span>${L('Nowe osoby', 'New people')}: ${rec.people.length}</span><span>${L('Uzupełnione', 'Gaps filled')}: ${nf}</span><span>${L('Śluby', 'Marriages')}: ${rec.mar.length}</span></div></div>
@@ -6666,7 +6820,7 @@ if(setHomeBtn) setHomeBtn.onclick = openHomeDialog;
 
 /* ═════════════ TRYB DZIENNY / NOCNY + PEŁNY JĘZYK PL / EN ═════════════ */
 const THEME_KEY = 'drzewo-theme-v1';
-const LANG_KEY  = 'drzewo-lang-v1';
+const LANG_KEY  = 'family-tree-lang-v1';
 let LANG = 'pl';
 
 // Pristine Polish data snapshot (lazily captured once D is initialized)
@@ -6866,8 +7020,15 @@ function swapDataLang(lg){
       df.what = odf.what; df.note = odf.note;
     }
   });
+  if(isEN){
+    const t = (o, k) => { if(o && SAMPLE_EN[o[k]]) o[k] = SAMPLE_EN[o[k]]; };
+    for(const p of Object.values(D.P)){ t(p, 'note'); t(p, 'occ'); }
+    (D.CIEK || []).forEach(c => { t(c, 't'); t(c, 'x'); }); (D.MAR || []).forEach(m => t(m, 'note'));
+  }
   DATA_LANG = lg;
 }
+/* angielskie teksty przykładowego drzewa i częste zawody */
+var SAMPLE_EN = {"Osoba główna w przykładowym drzewie demonstracyjnym.": "Main person of this fictional sample tree.", "Była żona Jana Kowalskiego (przykład oznaczenia rozwodu).": "Former wife of Jan Kowalski (shows how a divorce is marked).", "Przykład przełącznika linii biologicznej: wychowany przez Stanisława Kowalskiego (ojciec prawny), syn biologiczny Piotra Zielińskiego.": "Shows the biological-line switch: raised by Stanisław Kowalski (legal father), biological son of Piotr Zieliński.", "Dziadek prawny ze strony ojca.": "Legal grandfather on the father’s side.", "Dziadek biologiczny (widoczny po przełączeniu trybu na „Biologiczna” lub „Obie”).": "Biological grandfather (visible after switching to “Biological” or “Both”).", "Wyemigrował w latach 20. do Chicago (przykład punktu emigracyjnego na mapie).": "Emigrated to Chicago in the 1920s (shows an emigration point on the map).", "Przykład oznaczenia rozwodu.": "Shows how a divorce is marked.", "Przykładowa historia rodzinna — od Krakowa po Chicago": "Sample family story — from Kraków to Chicago", "architekt": "architect", "graficzka": "graphic designer", "inżynier": "engineer", "lekarka": "doctor", "nauczycielka": "teacher", "stolarz": "carpenter", "krawcowa": "seamstress", "muzyk": "musician", "kolejarz": "railroad worker", "księgowa": "accountant", "kowal": "blacksmith", "młynarz": "miller", "To fikcyjny wpis demonstracyjny. Kliknij link do [[p_antoni|Antoniego Kowalskiego]] albo [[p_marek|Marka Kowalskiego]], aby przejść prosto na drzewo. Możesz dodać własne historie przyciskiem „＋ Dodaj historię”.": "This is a fictional demo entry. Click a link to [[p_antoni|Antoni Kowalski]] or [[p_marek|Marek Kowalski]] to jump straight to the tree. Add your own stories with the “＋ Add story” button."};
 
 function applyTheme(th, save = true){
   const v = (th === 'dark') ? 'dark' : 'light';
@@ -6878,6 +7039,7 @@ function applyTheme(th, save = true){
     try{ mapDraw(); }catch(e){}
   }
   if(document.body.dataset.tab === 'fan'){ try{ drawFan(); }catch(e){} }
+  if(window.Tree3D && window.Tree3D.isActive()){ try{ window.Tree3D.refreshTheme(); }catch(e){} }
   if(document.body.dataset.tab === 'naz' && typeof nzMapDraw === 'function'){ try{ nzMapDraw(); }catch(e){} }
 }
 
@@ -6955,6 +7117,197 @@ const I18N_PH = {
 };
 
 const EN_EXACT = new Map([
+  ["11 widoków:", "11 views:"],
+  ["drzewo, wachlarz, mapa, oś czasu, rocznice, statystyki i relacje.", "tree, fan chart, map, timeline, anniversaries, statistics and relationships."],
+  ["Pełny GEDCOM 5.5.1:", "Full GEDCOM 5.5.1:"],
+  ["import/eksport ślubów, rozwodów (DIV) i linii biologicznych (PEDI).", "import / export of marriages, divorces (DIV) and biological lines (PEDI)."],
+  ["Zero chmury:", "No cloud:"],
+  ["samodzielny plik HTML lub lokalny edytor", "works from a file on your disk or with the local editor"],
+  ["kropka = akt w księgach · przerywana ramka = przekaz rodzinny · podwójne kliknięcie buduje drzewo tej osoby", "dot = record in the registers · dashed frame = family tradition · double-click builds that person’s tree"],
+  ["Język", "Language"],
+  ["Wróć do osoby głównej", "Back to main person"],
+  ["Szukaj osoby", "Search person"],
+  ["Szukaj osoby…", "Search person…"],
+  ["Narzędzia drzewa", "Tree tools"],
+  ["Drzewo genealogiczne. Strzałki przechodzą między osobami, Enter buduje drzewo wybranej osoby.", "Family tree. Arrow keys move between people, Enter builds the selected person’s tree."],
+  ["Przybliż", "Zoom in"],
+  ["Oddal", "Zoom out"],
+  ["Ścieżka przodków", "Ancestor line"],
+  ["Przełącz ścieżkę przodków: prawną, biologiczną (DNA) lub obie naraz", "Switch the ancestor line: legal, biological (DNA) or both"],
+  ["Przełącz widok na linię biologiczną", "Show the biological line"],
+  ["Pokaż obie linie", "Show both lines"],
+  ["W centrum drzewa", "Center of the tree"],
+  ["osoba główna", "main person"],
+  ["Dodaj krewnego (dzieci, małżonków, rodziców, dziadków, rodzeństwo)", "Add relative (children, spouses, parents, grandparents, siblings)"],
+  ["Dodaj krewnego", "Add relative"],
+  ["Inne", "Other"],
+  ["Edytuj dane osoby", "Edit person"],
+  ["Na pewno usunąć?", "Really delete?"],
+  ["Imię", "First name"],
+  ["Nazwisko", "Surname"],
+  ["Płeć", "Sex"],
+  ["mężczyzna", "male"],
+  ["kobieta", "female"],
+  ["Źródło danych", "Data source"],
+  ["Księgi parafialne (potwierdzone)", "Parish registers (confirmed)"],
+  ["Drzewo MyHeritage", "MyHeritage tree"],
+  ["Dane rodzinne / ręczne", "Family data / entered by hand"],
+  ["Hipoteza badawcza", "Research hypothesis"],
+  ["Urodzenie (data, miejsce)", "Birth (date, place)"],
+  ["Śmierć (data, miejsce)", "Death (date, place)"],
+  ["Zajęcie / zawód", "Occupation"],
+  ["Dom nr", "House no."],
+  ["Ojciec prawny (wybierz z listy)", "Legal father (choose from the list)"],
+  ["Matka prawna (wybierz z listy)", "Legal mother (choose from the list)"],
+  ["Ojciec biologiczny (opcjonalnie)", "Biological father (optional)"],
+  ["Matka biologiczna (opcjonalnie)", "Biological mother (optional)"],
+  ["— bez zmian / brak —", "— no change / none —"],
+  ["— jak ojciec prawny —", "— same as legal father —"],
+  ["— jak matka prawna —", "— same as legal mother —"],
+  ["— bez zmian —", "— no change —"],
+  ["Małżeństwa i rozwody", "Marriages and divorces"],
+  ["Rozwód", "Divorced"],
+  ["Data ślubu", "Marriage date"],
+  ["Data ślubu (opcjonalnie)", "Marriage date (optional)"],
+  ["Data rozwodu (opcjonalnie)", "Divorce date (optional)"],
+  ["Adnotacja hipotezy (opcjonalna)", "Hypothesis note (optional)"],
+  ["np. Prawdopodobny ojciec – brak aktu", "e.g. Probable father – no record found"],
+  ["Notatka z ksiąg i badań", "Research notes"],
+  ["(pusta linia = akapit, ### = podtytuł, - = lista, [[id|Imię]] = link)", "(empty line = paragraph, ### = heading, - = list, [[id|Name]] = link)"],
+  ["Moje notatki rodzinne", "My family notes"],
+  ["Własne wspomnienia, dopiski od rodziny…", "Your own memories, remarks from relatives…"],
+  ["Moja notatka", "My note"],
+  ["Zmiany zapiszą się w przeglądarce. Użyj „Zapisz plik” na górnym pasku, aby zachować je w pliku index.html.", "Changes are saved in this browser. Use “Save file” in the top bar to keep them in index.html."],
+  ["Zmiany zapiszą się bezpośrednio w pliku index.html (z kopią zapasową w _kopie/).", "Changes are saved directly to index.html (with a backup in _kopie/)."],
+  ["Zmiany zapiszą się bezpośrednio w pliku index.html.", "Changes are saved directly to index.html."],
+  ["Zmiany zapiszą się w index.html (kopia w _kopie/).", "Changes are saved to index.html (backup in _kopie/)."],
+  ["Zmiany zapiszą się w przeglądarce (użyj „Zapisz plik”, aby zachować na dysku).", "Changes are saved in this browser (use “Save file” to keep them on disk)."],
+  ["Zmiany zapiszą się w przeglądarce – potem „Zapisz plik”.", "Changes are saved in this browser – then use “Save file”."],
+  ["Zapisz zmiany", "Save changes"],
+  ["Anuluj", "Cancel"],
+  ["Zamknij", "Close"],
+  ["Dodaj", "Add"],
+  ["np. 15 V 1920, Kraków", "e.g. May 15, 1920, Kraków"],
+  ["np. 10 III 1983, Warszawa", "e.g. Mar 10, 1983, Chicago"],
+  ["np. 14 X 1995", "e.g. Oct 14, 1995"],
+  ["np. 14 X 1955", "e.g. Oct 14, 1955"],
+  ["np. 2015", "e.g. 2015"],
+  ["np. 12 III 2021", "e.g. Mar 12, 2021"],
+  ["np. 12 III 1905", "e.g. Mar 12, 1905"],
+  ["np. ok. 1890", "e.g. about 1890"],
+  ["np. ok. 1850, Kraków", "e.g. about 1850, Kraków"],
+  ["np. ok. 1935", "e.g. about 1935"],
+  ["np. Kraków", "e.g. Kraków"],
+  ["Nowe dziecko", "New child"],
+  ["Data urodzenia", "Birth date"],
+  ["Miejsce urodzenia", "Birthplace"],
+  ["Drugi rodzic", "Other parent"],
+  ["— nie podaję —", "— not given —"],
+  ["nowa osoba…", "new person…"],
+  ["Imię drugiego rodzica", "Other parent’s first name"],
+  ["Nazwisko drugiego rodzica", "Other parent’s surname"],
+  ["Dodaj dziecko", "Add child"],
+  ["Dodaj małżonka / partnera", "Add spouse / partner"],
+  ["Wybierz istniejącą osobę z drzewa (albo zostaw puste i wpisz nową poniżej)", "Choose someone already in the tree (or leave empty and enter a new person below)"],
+  ["Wybierz istniejącą osobę z drzewa (lub wpisz nową poniżej)", "Choose someone already in the tree (or enter a new person below)"],
+  ["Szukaj istniejącej osoby…", "Search existing people…"],
+  ["Imię nowej osoby", "New person’s first name"],
+  ["Związek zakończony rozwodem", "Relationship ended in divorce"],
+  ["Dodaj rodzica", "Add parent"],
+  ["Kogo dodajesz?", "Who are you adding?"],
+  ["Ojciec", "Father"],
+  ["Matka", "Mother"],
+  ["Brat", "Brother"],
+  ["Siostra", "Sister"],
+  ["Wspólni rodzice", "Shared parents"],
+  ["Dziadek – ojciec ojca", "Grandfather – father’s father"],
+  ["Babcia – matka ojca", "Grandmother – father’s mother"],
+  ["Dziadek – ojciec matki", "Grandfather – mother’s father"],
+  ["Babcia – matka matki", "Grandmother – mother’s mother"],
+  ["Ojca tej osoby nie ma jeszcze w drzewie. Zostanie dodany jako ogniwo pośrednie – możesz od razu wpisać imię albo zostawić puste (N.N.).", "This person’s father is not in the tree yet. He will be added as the link in between – enter his name now or leave it empty (N.N.)."],
+  ["Matki tej osoby nie ma jeszcze w drzewie. Zostanie dodana jako ogniwo pośrednie – możesz od razu wpisać imię albo zostawić puste (N.N.).", "This person’s mother is not in the tree yet. She will be added as the link in between – enter her name now or leave it empty (N.N.)."],
+  ["Imię ojca (opcjonalnie)", "Father’s first name (optional)"],
+  ["Nazwisko ojca", "Father’s surname"],
+  ["Imię matki (opcjonalnie)", "Mother’s first name (optional)"],
+  ["Nazwisko matki", "Mother’s surname"],
+  ["Małżeństwo / rozwód", "Marriage / divorce"],
+  ["Uwagi o związku (opcjonalnie)", "Notes about the relationship (optional)"],
+  ["np. miejsce ślubu lub rozwodu…", "e.g. place of the marriage or divorce…"],
+  ["Zapisz związek", "Save relationship"],
+  ["W trybie pliku lokalnego zdjęcie zostanie zmniejszone i osadzone w danych (zapisz potem plik index.html). Do pełnych oryginałów uruchom studio.py (start_studio.bat).", "When you work from a local file, the photo is scaled down and stored in the data (save index.html afterwards). To keep full-size originals, run studio.py."],
+  ["Zdjęcia zapisują się w folderze img/p/ i od razu w pliku index.html.", "Photos are saved in the img/p/ folder and in index.html."],
+  ["Wybierz zdjęcie z dysku (JPG, PNG, WebP)", "Choose a photo from disk (JPG, PNG, WebP)"],
+  ["Gdzie dodać?", "Where should it go?"],
+  ["Portret główny (przy nazwisku)", "Main portrait (next to the name)"],
+  ["Portret główny", "Main portrait"],
+  ["Galeria „Zdjęcia i pamiątki”", "“Photos & keepsakes” gallery"],
+  ["Podpis (dla galerii)", "Caption (for the gallery)"],
+  ["np. Ślub w Krakowie, 1962", "e.g. Wedding in Kraków, 1962"],
+  ["Dodaj zdjęcie", "Add photo"],
+  ["Zapisuję…", "Saving…"],
+  ["Zdjęcie w galerii", "Photo in the gallery"],
+  ["Podgląd", "Preview"],
+  ["Edytuj zdjęcie", "Edit photo"],
+  ["Tytuł / podpis", "Title / caption"],
+  ["Data", "Date"],
+  ["Miejsce", "Place"],
+  ["Opis", "Description"],
+  ["Kto jest na zdjęciu, skąd pochodzi, co wiadomo…", "Who is in the photo, where it comes from, what is known…"],
+  ["Tagi", "Tags"],
+  ["(oddziel przecinkami)", "(separate with commas)"],
+  ["np. ślub, portret, dokument", "e.g. wedding, portrait, document"],
+  ["Osoby na zdjęciu", "People in the photo"],
+  ["Ustaw jako portret główny", "Set as main portrait"],
+  ["Zapisz zdjęcie", "Save photo"],
+  ["Nikt nie jest przypisany.", "No one is assigned."],
+  ["Kopia i zapis Twoich zmian", "Back up and save your changes"],
+  ["albo skopiować poniżej JSON swoich zmian.", "or copy the JSON of your changes below."],
+  ["Pobierz zaktualizowany index.html", "Download updated index.html"],
+  ["Wczytaj JSON", "Load JSON"],
+  ["Kopiuj JSON", "Copy JSON"],
+  ["Skopiowano do schowka.", "Copied to the clipboard."],
+  ["Skopiowano.", "Copied."],
+  ["Zaznaczono – użyj Ctrl+C.", "Selected – press Ctrl+C."],
+  ["Niepoprawny JSON.", "Invalid JSON."],
+  ["To nie jest poprawna kopia zmian.", "This is not a valid backup of changes."],
+  ["Nie udało się zapisać.", "Could not save."],
+  ["Podaj imię.", "Enter a first name."],
+  ["Podaj imię i nazwisko.", "Enter a first name and surname."],
+  ["Podaj imię drugiego rodzica.", "Enter the other parent’s first name."],
+  ["Podaj imię nowej osoby albo wybierz istniejącą.", "Enter the new person’s name or choose an existing one."],
+  ["Podaj imię nowego rodzica albo wybierz istniejącą osobę.", "Enter the new parent’s name or choose an existing person."],
+  ["Podaj imię albo wybierz istniejącą osobę.", "Enter a name or choose an existing person."],
+  ["Nie znaleziono wybranego ojca na liście osób.", "The chosen father was not found in the list of people."],
+  ["Nie znaleziono wybranej matki na liście osób.", "The chosen mother was not found in the list of people."],
+  ["Nie znaleziono ojca biologicznego na liście osób.", "The biological father was not found in the list of people."],
+  ["Nie znaleziono matki biologicznej na liście osób.", "The biological mother was not found in the list of people."],
+  ["Nie znaleziono takiej osoby na liście.", "This person was not found in the list."],
+  ["Nie znaleziono osoby na liście.", "This person was not found in the list."],
+  ["Nie można połączyć osoby z nią samą.", "A person cannot be linked to themselves."],
+  ["Osoba nie może być własnym rodzicem.", "A person cannot be their own parent."],
+  ["Ta osoba nie może być własnym przodkiem.", "This person cannot be their own ancestor."],
+  ["To ta sama osoba.", "This is the same person."],
+  ["Zdjęcie musi być przypisane do co najmniej jednej osoby.", "The photo must be assigned to at least one person."],
+  ["Wpisz własne informacje o tej osobie…\n\nPusta linia tworzy nowy akapit. Możesz też używać list (- punkt) i **pogrubienia**.", "Write your own notes about this person…\n\nAn empty line starts a new paragraph. You can also use lists (- item) and **bold**."],
+  ["Zapisz notatkę", "Save note"],
+  ["Opcjonalnie: pobierz z OpenStreetMap współrzędne miejscowości spoza wbudowanej bazy offline", "Optional: get coordinates from OpenStreetMap for places missing from the built-in offline list"],
+  ["Prędkość", "Speed"],
+  ["＋ Dodaj historię", "＋ Add story"],
+  ["Szukaj w historiach", "Search stories"],
+  ["Szukaj w historiach…", "Search stories…"],
+  ["Szukaj w rocznicach", "Search anniversaries"],
+  ["Szukaj w galerii", "Search the gallery"],
+  ["Typ materiałów", "Type of material"],
+  ["Nazwiska", "Surnames"],
+  ["Nazwiska w drzewie", "Surnames in the tree"],
+  ["Automatyczny przegląd wszystkich nazwisk występujących w Twoim drzewie: liczba osób, rozpiętość lat i miejsca występowania. Kliknięcie imienia przenosi do osoby na drzewie.", "An automatic overview of every surname in your tree: number of people, span of years and places. Click a name to jump to that person in the tree."],
+  ["1772 · XVIII wiek", "1772 · 18th century"],
+  ["1795 · Schyłek XVIII w.", "1795 · Late 18th century"],
+  ["1848 · Wiosna Ludów", "1848 · Spring of Nations"],
+  ["1900 · Przełom wieków", "1900 · Turn of the century"],
+  ["1918 · Koniec I WŚ", "1918 · End of WWI"],
+  ["1969 · Lądowanie na Księżycu", "1969 · Moon landing"],
+  ["Widok przestrzenny 3D — dąb rodowy: przodkowie w koronie, potomkowie w korzeniach", "3D view — family oak: ancestors in the crown, descendants in the roots"],
   ['Dodaj krewnego (dzieci, małżonków, rodziców, dziadków, rodzeństwo)', 'Add relative (children, spouses, parents, grandparents, siblings)'],
   ['Moje notatki rodzinne', 'My family notes'],
   ['Zapisz notatkę', 'Save note'],
@@ -7097,6 +7450,12 @@ function translateTextNodeEN(s){
   let r = core;
   const rules = [
     [/^Powiązane ciekawostki \((\d+)\)$/, 'Related stories ($1)'],
+    [/^Rodzic: /, 'Parent: '], [/^Dla osoby: /, 'For: '], [/^Rodzeństwo osoby: /, 'Sibling of: '], [/ · ojciec: /, ' · father: '], [/ · matka: /, ' · mother: '],
+    [/^Oboje rodzice – rodzeństwo rodzone \((.*) i (.*)\)$/, 'Both parents – full sibling ($1 and $2)'], [/^Tylko ojciec – przyrodnie \((.*)\)$/, 'Father only – half-sibling ($1)'], [/^Tylko matka – przyrodnie \((.*)\)$/, 'Mother only – half-sibling ($1)'],
+    [/nieznany ojciec – dodam N\.N\./g, 'unknown father – added as N.N.'], [/nieznana matka – dodam N\.N\./g, 'unknown mother – added as N.N.'],
+    [/^Zdjęcia – /, 'Photos – '], [/^Obecne zdjęcia \((\d+)\)$/, 'Current photos ($1)'], [/^Błąd: /, 'Error: '], [/^Usuń (.*) z opisu zdjęcia$/, 'Remove $1 from this photo'],
+    [/^Dodanych osób: (\d+) · zmodyfikowanych osób: (\d+)\. W trybie pliku lokalnego możesz pobrać kompletny zaktualizowany$/, 'People added: $1 · people changed: $2. When working from a local file you can download the complete updated'],
+    [/^żona lub partnerka · /, 'wife or partner · '], [/^mąż lub partner · /, 'husband or partner · '], [/^syn · (.*) i (.*)$/, 'son · $1 and $2'], [/^córka · (.*) i (.*)$/, 'daughter · $1 and $2'], [/^syn · /, 'son · '], [/^córka · /, 'daughter · '], [/^brat · /, 'brother · '], [/^siostra · /, 'sister · '], [/^ojciec · /, 'father · '], [/^matka · /, 'mother · '],
     [/^(.*)· kończy$/, '$1· turns'],
     [/^Szukaj people$/, 'Search people'],
     [/\(akt ([^()]+)\)$/, '(record $1)'],
@@ -7248,13 +7607,14 @@ function translateSubtreeEN(root){
   let n;
   while((n = w.nextNode())){
     const p = n.parentElement;
-    if(!p || p.tagName === 'SCRIPT' || p.tagName === 'STYLE' || p.closest('#langToggle')) continue;
+    if(!p || p.tagName === 'SCRIPT' || p.tagName === 'STYLE' || p.tagName === 'TEXTAREA' || p.closest('#langToggle')) continue;
     if(p.id === 'whon' || p.closest('#ck .ck-b') || (p.closest('#panel .note') && !p.closest('.note-hdr')) || p.closest('#idx ul')) continue;
     const orig = n.nodeValue;
     const tr = translateTextNodeEN(orig);
     if(tr !== orig) n.nodeValue = tr;
   }
-  const els = root.querySelectorAll ? root.querySelectorAll('[title], option, [aria-label]') : [];
+  const els = root.querySelectorAll ? [root, ...root.querySelectorAll('[title], option, [aria-label]')] : [];
+  if(root.querySelectorAll) for(const el of root.querySelectorAll('textarea[placeholder]')){ const t = translateTextNodeEN(el.placeholder); if(t !== el.placeholder) el.placeholder = t; }
   for(const el of els){
     if(el.closest && el.closest('#langToggle')) continue;
     if(el.hasAttribute('aria-label')){
@@ -7291,6 +7651,8 @@ function applyLang(lg, save = true){
   window.__LANG__ = LANG;
   document.documentElement.lang = LANG;
   $$('#langToggle button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lg === LANG)));
+  $('#langToggle').setAttribute('aria-label', LANG === 'en' ? 'Language' : 'Język');
+  document.title = (LANG === 'en' && D.META && D.META.titleEn) || (D.META && D.META.title) || document.title;
   if(save){ try{ localStorage.setItem(LANG_KEY, LANG); }catch(e){} }
   const idx = LANG === 'en' ? 1 : 0;
 
@@ -7390,12 +7752,15 @@ function applyLang(lg, save = true){
   try{ if(typeof syncLabHead === 'function') syncLabHead(curTab); }catch(e){}
 
   if(LANG === 'en'){
-    ['header', '.bar', '#stage', '#panel', '#legend', '#rocznice', '#analiza', '#mapa', '#ciek .ck-bar', '#galeria .ck-bar', '#osoby', '#pr', '#lb'].forEach(sel => translateSubtreeEN($(sel)));
+    ['header', '.bar', '#stage', '#panel', '#legend', '#nazwiska', '#ciek .idxh', '#galeria .idxh', '#rocznice', '#analiza', '#mapa', '#ciek .ck-bar', '#galeria .ck-bar', '#osoby', '#pr', '#lb'].forEach(sel => translateSubtreeEN($(sel)));
   }else{
     for(const el of document.querySelectorAll('[data-pl-title]')) el.setAttribute('title', el.dataset.plTitle);
     for(const el of document.querySelectorAll('[data-pl-aria]')) el.setAttribute('aria-label', el.dataset.plAria);
     for(const el of document.querySelectorAll('option[data-pl-opt]')) el.textContent = el.dataset.plOpt;
   }
+  if(window.Tree3D){ try{ window.Tree3D.refreshLang(); }catch(e){} }
+  document.documentElement.classList.remove('boot');
+  const b3 = document.querySelector('#ori [data-o="3d"]'); if(b3) b3.title = LANG === 'en' ? '3D view — family oak: ancestors in the crown, descendants in the roots. It grows with every person you add' : 'Widok przestrzenny 3D — dąb rodowy: przodkowie w koronie, potomkowie w korzeniach. Rośnie z każdą dodaną osobą';
 }
 
 /* setTab EN translation hook integrated directly inside setTab() */
@@ -7428,8 +7793,8 @@ try{
   const savedTh = localStorage.getItem(THEME_KEY);
   applyTheme(savedTh === 'dark' ? 'dark' : 'light', false);
   const savedLg = localStorage.getItem(LANG_KEY);
-  if((savedLg === 'en' || (!savedLg && typeof D !== 'undefined' && D && D.META && D.META.lang === 'en')) && typeof D !== 'undefined' && D && D.P) applyLang('en', false);
-}catch(e){ applyTheme('light', false); }
+  if((savedLg === 'en' || (!savedLg && typeof D !== 'undefined' && D && D.META && D.META.lang === 'en')) && typeof D !== 'undefined' && D && D.P) applyLang('en', false); else applyLang('pl', false);
+}catch(e){ applyTheme('light', false); document.documentElement.classList.remove('boot'); }
 
 
 
@@ -7440,5 +7805,21 @@ try{
 }
 </script>
 <div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* 3D view settings (js/tree3d.js). grow: a small tree is a young oak that gets bigger with every person you add.
+   Branch names in the 3D filter are filled in from your own data, see tree3dApi() above. */
+window.__TREE3D_CFG__ = { grow: true };
+</script>
+<script src="js/three.min.js"></script>
+<script src="js/oak_textures.js"></script>
+<script src="js/tree3d.js"></script>
+<script>
+(() => {
+  const h = document.getElementById('tree3d'), b = document.querySelector('#ori [data-o="3d"]');
+  h.replaceChildren(); h.hidden = true;                                   // plik zapisany z włączonym 3D startuje od zwykłego drzewa
+  document.querySelectorAll('#ori button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.o === 'v')));
+  if(!window.Tree3D && b) b.remove();                                     // kopia bez folderu js: bez przycisku 3D
+})();
+</script>
 </body>
 </html>

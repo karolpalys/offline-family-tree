@@ -48,7 +48,7 @@ def read_index_parts() -> tuple[str, dict, str]:
     raw = INDEX_PATH.read_text(encoding="utf-8")
     m = re.search(r"<script>window\.__DATA__=(\{.*?\});?</script>", raw, flags=re.S)
     if not m:
-        raise ValueError("Nie znaleziono bloku window.__DATA__ w index.html")
+        raise ValueError("window.__DATA__ block not found in index.html")
     data = json.loads(m.group(1))
     return raw[:m.start()], data, raw[m.end():]
 
@@ -70,12 +70,12 @@ def recompute_stats(data: dict) -> dict:
 def save_data_to_index(new_data: dict) -> dict:
     """Waliduje dane, zapisuje kopię zapasową i atomowo aktualizuje index.html."""
     if not isinstance(new_data, dict):
-        raise ValueError("Nieprawidłowy format danych.")
+        raise ValueError("Invalid data format.")
     for key in ("P", "R", "EV", "MAR", "CIEK", "DIFF"):
         if key not in new_data:
-            raise ValueError(f"Brak wymaganego klucza danych: {key}")
+            raise ValueError(f"Missing data key: {key}")
     if not isinstance(new_data["P"], dict) or len(new_data["P"]) < 1:
-        raise ValueError("Lista osób (P) nie może być pusta.")
+        raise ValueError("The list of people (P) must not be empty.")
 
     with SAVE_LOCK:
         pre, _old, suf = read_index_parts()
@@ -129,13 +129,13 @@ def image_file_to_data_uri(rel_path: str, max_width: int = 800, quality: int = 8
 def save_uploaded_photo(payload: dict) -> dict:
     """Zapisuje przesłane zdjęcie z przeglądarki do img/p/ (z korektą orientacji EXIF)."""
     if not HAS_PIL:
-        raise RuntimeError("Brak biblioteki Pillow – nie można zapisać zdjęcia.")
+        raise RuntimeError("Pillow is not installed - the photo cannot be saved (pip install pillow).")
     pid = re.sub(r"[^A-Za-z0-9_-]+", "", str(payload.get("person_id") or "osoba"))[:40] or "osoba"
     role = payload.get("role") or "portrait"
     data_url = str(payload.get("data_url") or "")
     m = re.match(r"^data:image/[^;]+;base64,(.+)$", data_url, flags=re.S)
     if not m:
-        raise ValueError("Nieprawidłowy format obrazu (oczekiwano data:image/...;base64,...).")
+        raise ValueError("Invalid image format (expected data:image/...;base64,...).")
     raw = base64.b64decode(m.group(1))
     out_dir = BASE_DIR / "img" / "p"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -219,7 +219,7 @@ def compute_slice_ids(
 ) -> set[str]:
     """Oblicza zbiór ID osób należących do wycinka w zadanym trybie."""
     if root_id not in P:
-        raise ValueError(f"Nieznane ID osoby startowej: {root_id}")
+        raise ValueError(f"Unknown starting person ID: {root_id}")
     excl = set(exclude_ids or [])
 
     def ancestors_of(start: str) -> set[str]:
@@ -461,7 +461,7 @@ def build_sliced_data(data: dict, opts: dict) -> tuple[dict, set[str]]:
         new_R[rid] = r
 
     root_name = f"{new_P[home_id].get('g', '')} {new_P[home_id].get('s', '')}".strip()
-    title = (opts.get("title") or "").strip() or f"Drzewo rodzinne – {root_name}"
+    title = (opts.get("title") or "").strip() or (f"Family tree – {root_name}" if (data.get("META") or {}).get("lang") == "en" else f"Drzewo rodzinne – {root_name}")
     dedication = (opts.get("dedication") or "").strip()
 
     sliced = {
@@ -527,11 +527,16 @@ def render_kinship_card_html(data: dict, opts: dict) -> str:
     EV = data["EV"]
     a = opts.get("root_id")
     b = opts.get("person_b")
+    en = (opts.get("lang") or (data.get("META") or {}).get("lang")) == "en"
+
+    def L(pl: str, eng: str) -> str:
+        return eng if en else pl
+
     if a not in P or b not in P:
-        raise ValueError("Wybierz dwie poprawne osoby do karty pokrewieństwa.")
+        raise ValueError("Choose two valid people for the kinship card.")
     res = find_kinship_paths(P, a, b)
     if not res:
-        raise ValueError("Wybrane osoby nie mają wspólnego przodka w tym drzewie.")
+        raise ValueError("These two people have no common ancestor in this tree.")
 
     c_id = res["common"]
     da = res["down_a"]
@@ -546,12 +551,12 @@ def render_kinship_card_html(data: dict, opts: dict) -> str:
         p = P[pid]
         parts = []
         if p.get("b"):
-            parts.append(f"ur. {p['b']}")
+            parts.append(f"{L('ur.', 'b.')} {p['b']}")
         if p.get("d"):
-            parts.append(f"zm. {p['d']}")
+            parts.append(f"{L('zm.', 'd.')} {p['d']}")
         sps = [full_name(s) for s in (p.get("sp") or []) if s in P]
         if sps:
-            label = "m." if p.get("x") == "F" else "ż."
+            label = L("m.", "husband:") if p.get("x") == "F" else L("ż.", "wife:")
             parts.append(f"{label} {', '.join(sps[:2])}")
         return " · ".join(parts)
 
@@ -562,19 +567,25 @@ def render_kinship_card_html(data: dict, opts: dict) -> str:
                 pa0, pb0 = P[da[0]], P[db[0]]
                 half = (pa0.get("f") != pb0.get("f")) or (pa0.get("m") != pb0.get("m"))
                 if half:
-                    return ("rodzeństwo przyrodnie", "jeden wspólny rodzic")
-            return ("rodzeństwo rodzone", "ci sami rodzice")
+                    return (L("rodzeństwo przyrodnie", "half-siblings"), L("jeden wspólny rodzic", "one shared parent"))
+            return (L("rodzeństwo rodzone", "full siblings"), L("ci sami rodzice", "same parents"))
         if step == 1:
-            return ("kuzyni 1. stopnia", "rodzeństwo stryjeczne / cioteczne")
+            return (L("kuzyni 1. stopnia", "first cousins"), L("rodzeństwo stryjeczne / cioteczne", ""))
+        if en:
+            suffix = "th" if 10 <= step % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(step % 10, "th")
+            return ({2: "second cousins", 3: "third cousins"}.get(step, f"{step}{suffix} cousins"), "")
         return (f"kuzyni {step}. stopnia", "")
 
-    title = (opts.get("title") or "").strip() or f"Pokrewieństwo: {full_name(a)} i {full_name(b)}"
+    title = (opts.get("title") or "").strip() or L(f"Pokrewieństwo: {full_name(a)} i {full_name(b)}", f"Relationship: {full_name(a)} and {full_name(b)}")
     dedication = (opts.get("dedication") or "").strip()
     if not dedication:
-        dedication = (
+        dedication = L(
             f"{full_name(a)} i {full_name(b)} pochodzą od tego samego przodka: "
             f"{full_name(c_id)}. Poniżej zestawienie obu gałęzi pokolenie po pokoleniu "
-            f"wraz z zachowanymi aktami z ksiąg."
+            f"wraz z zachowanymi aktami z ksiąg.",
+            f"{full_name(a)} and {full_name(b)} descend from the same ancestor: "
+            f"{full_name(c_id)}. Both branches are shown below, generation by generation, "
+            f"with the surviving records from the registers.",
         )
 
     # Zbierz kluczowe akty dla osób na ścieżkach (wspólny przodek + obie gałęzie)
@@ -595,10 +606,11 @@ def render_kinship_card_html(data: dict, opts: dict) -> str:
                 f"<dt>{html_lib.escape(str(k))}</dt><dd>{html_lib.escape(str(v))}</dd>"
                 for k, v in (rec.get("f") or [])
             )
-            img_tag = f'<img src="{uri}" alt="Wycinek aktu">' if uri else ""
+            alt_txt = L("Wycinek aktu", "Record excerpt")
+            img_tag = f'<img src="{uri}" alt="{alt_txt}">' if uri else ""
             acts_html.append(
                 f'<article class="act-card">'
-                f'<h3>{html_lib.escape(full_name(pid))} — {html_lib.escape(ev.get("title", "Akt"))} ({html_lib.escape(str(ev.get("date") or ev.get("y") or ""))})</h3>'
+                f'<h3>{html_lib.escape(full_name(pid))} — {html_lib.escape(ev.get("title", L("Akt", "Record")))} ({html_lib.escape(str(ev.get("date") or ev.get("y") or ""))})</h3>'
                 f'<p class="meta">{html_lib.escape(rec.get("book", ""))} · {html_lib.escape(rec.get("scan", ""))}</p>'
                 f'{img_tag}'
                 f'<dl class="fields">{fields}</dl>'
@@ -633,13 +645,13 @@ def render_kinship_card_html(data: dict, opts: dict) -> str:
     if acts_html:
         acts_section = (
             '<section class="band acts"><div class="wrap">'
-            f'<h2>Zachowane akty z ksiąg ({len(acts_html)})</h2>'
+            f'<h2>{L("Zachowane akty z ksiąg", "Surviving records")} ({len(acts_html)})</h2>'
             + "".join(acts_html)
             + '</div></section>'
         )
 
     return f"""<!DOCTYPE html>
-<html lang="pl">
+<html lang="{L('pl', 'en')}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -688,7 +700,7 @@ footer{{padding:22px max(4vw,16px);text-align:center;color:var(--mute);font-size
 {"".join(rows_html)}
 </div></header>
 {acts_section}
-<footer>Wygenerowano z archiwum „Family Tree Studio” · {datetime.datetime.now().strftime("%d.%m.%Y")}</footer>
+<footer>{L("Wygenerowano z archiwum „Family Tree Studio”", "Generated with Family Tree Studio")} · {datetime.datetime.now().strftime(L("%d.%m.%Y", "%Y-%m-%d"))}</footer>
 </body>
 </html>
 """
@@ -716,7 +728,7 @@ def run_export(opts: dict) -> tuple[Path, bytes, str]:
     if mode == "kinship":
         html_out = render_kinship_card_html(data, opts)
         raw_bytes = html_out.encode("utf-8")
-        fname = slugify_filename(opts.get("title") or f"Pokrewienstwo_{opts.get('root_id')}_{opts.get('person_b')}") + f"_{ts}.html"
+        fname = slugify_filename(opts.get("title") or ("Relationship_" if opts.get("lang") == "en" else "Pokrewienstwo_") + f"{opts.get('root_id')}_{opts.get('person_b')}") + f"_{ts}.html"
         out_path = EXPORT_DIR / fname
         out_path.write_bytes(raw_bytes)
         return out_path, raw_bytes, "text/html; charset=utf-8"
@@ -736,6 +748,9 @@ def run_export(opts: dict) -> tuple[Path, bytes, str]:
                 pg_path = BASE_DIR / pg
                 if pg_path.exists():
                     zf.write(pg_path, arcname=pg)
+            # 3D view (js folder), so the 3D button also works in the shared copy
+            for js_path in sorted((BASE_DIR / "js").glob("*.js")):
+                zf.write(js_path, arcname=f"js/{js_path.name}")
         raw_bytes = buf.getvalue()
         out_path.write_bytes(raw_bytes)
         return out_path, raw_bytes, "application/zip"
@@ -814,13 +829,13 @@ class StudioHandler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         length = int(self.headers.get("Content-Length", "0"))
         if length <= 0 or length > 50 * 1024 * 1024:
-            self._send_json(400, {"ok": False, "error": "Nieprawidłowy rozmiar żądania."})
+            self._send_json(400, {"ok": False, "error": "Invalid request size."})
             return
         body = self.rfile.read(length)
         try:
             payload = json.loads(body.decode("utf-8"))
         except Exception as e:
-            self._send_json(400, {"ok": False, "error": f"Błąd JSON: {e}"})
+            self._send_json(400, {"ok": False, "error": f"JSON error: {e}"})
             return
 
         if parsed.path == "/api/save":
@@ -870,10 +885,10 @@ def pick_port(start: int = 8765) -> int:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Family Tree Studio – Edytor i Generator wycinków")
+    ap = argparse.ArgumentParser(description="Family Tree Studio - local editor and branch exporter")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--no-browser", action="store_true")
-    ap.add_argument("--export", action="store_true", help="Tryb wiersza poleceń: wygeneruj wycinek i zakończ")
+    ap.add_argument("--export", action="store_true", help="Command line mode: export a branch and exit")
     ap.add_argument("--mode", default="branch", choices=["branch", "ancestors", "descendants", "kinship"])
     ap.add_argument("--root", dest="root_id", default="g2")
     ap.add_argument("--person-b", dest="person_b", default="")
@@ -906,18 +921,18 @@ def main() -> None:
     url = f"http://127.0.0.1:{port}/"
     srv = ThreadingHTTPServer(("127.0.0.1", port), StudioHandler)
     print("============================================================")
-    print("  Family Tree Studio – Tryb Edytora i Generatora")
-    print(f"  Adres:   {url}")
+    print("  Family Tree Studio – local editor")
+    print(f"  Address: {url}")
     print(f"  Folder:  {BASE_DIR}")
-    print(f"  Pillow:  {'TAK (przycinanie skanów aktywne)' if HAS_PIL else 'BRAK'}")
-    print("  Aby zamknąć serwer, zamknij to okno lub naciśnij Ctrl+C.")
+    print(f"  Pillow:  {'yes (scan cropping enabled)' if HAS_PIL else 'not installed (optional)'}")
+    print("  To stop the server, close this window or press Ctrl+C.")
     print("============================================================")
     if not args.no_browser:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
-        print("\nZamykanie serwera…")
+        print("\nStopping the server…")
         srv.server_close()
 
 
