@@ -229,15 +229,28 @@
   }
 
   function eraName(yr){
-    if(yr < 1772) return T3('I Rzeczpospolita', 'Polish–Lithuanian Commonwealth');
-    if(yr < 1815) return T3('Rozbiory i epoka napoleońska', 'Partitions & Napoleonic Era');
-    if(yr < 1867) return T3('Galicja i zabór pruski (XIX w.)', '19th-Century Partitions');
-    if(yr < 1914) return T3('Autonomia galicyjska i emigracja', 'Galician Autonomy & Emigration');
-    if(yr < 1919) return T3('I wojna światowa', 'World War I');
-    if(yr < 1939) return T3('II Rzeczpospolita', 'Interwar Poland');
-    if(yr < 1946) return T3('II wojna światowa', 'World War II');
-    if(yr < 1990) return T3('Polska powojenna', 'Post-war Poland');
-    return T3('Współczesność', 'Contemporary Era');
+    // in English: world history; in Polish: Polish history
+    if(window.__LANG__ === 'en'){
+      if(yr < 1760) return 'Early Modern Era';
+      if(yr < 1789) return 'Age of Enlightenment';
+      if(yr < 1815) return 'Age of Revolutions & Napoleonic Wars';
+      if(yr < 1870) return 'Industrial Revolution';
+      if(yr < 1914) return 'Railroads & Mass Migration';
+      if(yr < 1919) return 'World War I';
+      if(yr < 1939) return 'Interwar Years';
+      if(yr < 1946) return 'World War II';
+      if(yr < 1990) return 'Cold War Era';
+      return 'Contemporary Era';
+    }
+    if(yr < 1772) return 'I Rzeczpospolita';
+    if(yr < 1815) return 'Rozbiory i epoka napoleońska';
+    if(yr < 1867) return 'Galicja i zabór pruski (XIX w.)';
+    if(yr < 1914) return 'Autonomia galicyjska i emigracja';
+    if(yr < 1919) return 'I wojna światowa';
+    if(yr < 1939) return 'II Rzeczpospolita';
+    if(yr < 1946) return 'II wojna światowa';
+    if(yr < 1990) return 'Polska powojenna';
+    return 'Współczesność';
   }
 
   function parseYearFromStr(s){
